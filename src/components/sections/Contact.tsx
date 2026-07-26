@@ -1,10 +1,12 @@
 import { motion } from 'framer-motion';
 import { Github, Linkedin, Mail, Send } from 'lucide-react';
 import { useState, useRef } from 'react';
+import emailjs from '@emailjs/browser';
 
 export function Contact() {
   const [isHovered, setIsHovered] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   
   // Magnetic button effect
   const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -41,6 +43,18 @@ export function Contact() {
     }
 
     button.appendChild(circle);
+  };
+
+
+
+  const sendEmail = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!formRef.current) return;
+    try {
+      await emailjs.sendForm('service_qltawtw','template_zxj40lg',formRef.current,'VG1QdNKXyJ-GqcUPa');
+      alert('Message sent successfully!');
+      formRef.current.reset();
+    } catch(err){console.error(err);alert('Failed to send message.');}
   };
 
   return (
@@ -95,12 +109,13 @@ export function Contact() {
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            <form className="glass-card p-8 md:p-10 rounded-3xl flex flex-col gap-6" onSubmit={(e) => e.preventDefault()}>
+            <form ref={formRef} className="glass-card p-8 md:p-10 rounded-3xl flex flex-col gap-6" onSubmit={sendEmail}>
               <div className="flex flex-col gap-2">
                 <label htmlFor="name" className="text-sm font-medium text-muted-foreground ml-2">Name</label>
                 <input 
                   type="text" 
                   id="name" 
+                  name="from_name" 
                   placeholder="John Doe"
                   className="bg-black/20 border border-white/10 rounded-xl px-6 py-4 outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-300 text-foreground"
                 />
@@ -110,6 +125,7 @@ export function Contact() {
                 <input 
                   type="email" 
                   id="email" 
+                  name="from_email" 
                   placeholder="john@example.com"
                   className="bg-black/20 border border-white/10 rounded-xl px-6 py-4 outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-300 text-foreground"
                 />
@@ -118,6 +134,7 @@ export function Contact() {
                 <label htmlFor="message" className="text-sm font-medium text-muted-foreground ml-2">Message</label>
                 <textarea 
                   id="message" 
+                  name="message" 
                   rows={4}
                   placeholder="Tell me about your project..."
                   className="bg-black/20 border border-white/10 rounded-xl px-6 py-4 outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-300 text-foreground resize-none"
@@ -126,6 +143,7 @@ export function Contact() {
 
               <div className="mt-4 relative h-[60px]">
                 <button 
+                  type="submit" 
                   ref={buttonRef}
                   onMouseMove={handleMouseMove}
                   onMouseLeave={handleMouseLeave}
